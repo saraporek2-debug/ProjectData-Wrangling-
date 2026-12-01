@@ -1,0 +1,45 @@
+project:
+  name: "Nobel Prizes & Laureates Dataset"
+  slug: "nobel_prizes"
+  timezone: "UTC"
+
+# Set this when the instructor assigns the team's personal twist.
+# Examples:
+#   {type: "category", value: "Physics"}
+#   {type: "date_window", start_year: 1950, end_year: 2000}
+# Keep null until the instructor confirms the assigned parameter.
+project_filter: null
+
+sources:
+  nobel_api:
+    base_url: "https://api.nobelprize.org/2.1"
+    endpoint: "/laureates"
+    page_size: 100
+    timeout_seconds: 30
+    max_retries: 3
+  wikipedia:
+    url: "https://en.wikipedia.org/wiki/List_of_Nobel_laureates_by_country"
+    timeout_seconds: 30
+  world_bank:
+    indicator: "SP.POP.TOTL"
+    input_file: "data/raw/world_bank/population.csv"
+    skiprows: 4
+
+paths:
+  raw: "data/raw"
+  interim: "data/interim"
+  rejected: "data/rejected"
+  final: "data/final"
+  reports: "reports"
+  figures: "reports/figures"
+  logs: "logs/pipeline.log"
+
+cleaning:
+  # Review these values with the team; do not silently change them.
+  fuzzy_match_threshold: 90
+  year_only_birth_date_policy: "year_midpoint"
+  remove_world_bank_aggregates: true
+
+validation:
+  minimum_award_year: 1901
+  allowed_prize_shares: ["1", "1/2", "1/3", "1/4"]
