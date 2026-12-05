@@ -1,1 +1,7 @@
-file,source_url,retrieved_at_utc,sha256,rows,notes
+file_name,relative_path,size_bytes,sha256,recorded_at_utc,rows,columns
+laureates_page_1.json,data\raw\nobel\laureates_page_1.json,3821475,76649ef3171e269feb9e8274dbb38c8b7dc2acdbd8a01a0ecab3c1b606d524d5,2026-12-05T01:10:41.748288+00:00,,
+laureates_page_2.json,data\raw\nobel\laureates_page_2.json,105700,d2ca79d15f8a969a9439ed325b5248effd3e6ff5194c14e0c043e13154ff65e7,2026-12-05T01:10:41.748288+00:00,,
+API_SP.POP.TOTL_DS2_en_csv_v2_257210.csv,data\raw\world_bank\API_SP.POP.TOTL_DS2_en_csv_v2_257210.csv,196626,6a3173ab4dec5889c67e0f40911323db43e6f1a6cb72d15945f1800e7d137941,2026-12-05T01:10:41.748288+00:00,266.0,71.0
+Metadata_Country_API_SP.POP.TOTL_DS2_en_csv_v2_257210.csv,data\raw\world_bank\Metadata_Country_API_SP.POP.TOTL_DS2_en_csv_v2_257210.csv,65232,eb2b248a5a2dd23d0238b210475ca8a3753d0ae7b1207828c7db377c592880a1,2026-12-05T01:10:41.748288+00:00,,
+Metadata_Indicator_API_SP.POP.TOTL_DS2_en_csv_v2_257210.csv,data\raw\world_bank\Metadata_Indicator_API_SP.POP.TOTL_DS2_en_csv_v2_257210.csv,901,f68a7b682fb54623c41e4f73185028285d3e53698f4eb7f595b8214d9cd13147,2026-12-05T01:10:41.748288+00:00,,
+wikipedia_nobel_laureates_by_country.html,data\raw\wikipedia\wikipedia_nobel_laureates_by_country.html,634136,3e4b5b1b6f4e8997219aab634914d61ea8ee90f1bffb1f051f9da145ad30bf05,2026-12-05T01:41:11.624873+00:00,,

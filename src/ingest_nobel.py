@@ -1,42 +1,141 @@
-"""Person 1: retrieve and flatten Nobel Prize API data."""
-import json
-from datetime import datetime, timezone
+
 from pathlib import Path
+from datetime import datetime, timezone
 import requests
-from .common import ROOT, load_config, get_logger
+import time
+import sys
 
-def fetch_nobel_pages():
-    cfg = load_config()
-    settings = cfg["sources"]["nobel_api"]
-    raw_dir = ROOT / "data/raw/nobel"
-    raw_dir.mkdir(parents=True, exist_ok=True)
-    logger = get_logger()
+# =====================================
+# 1. Project paths
+# =====================================
 
-    url = settings["base_url"].rstrip("/") + settings["endpoint"]
-    params = {"limit": settings["page_size"]}
-    page = 1
-    saved = []
+ROOT = Path(__file__).resolve().parent.parent
+RAW_DIR = ROOT / "data" / "raw" / "nobel"
 
-    while url:
-        response = requests.get(url, params=params, timeout=settings["timeout_seconds"])
-        response.raise_for_status()
-        payload = response.json()
+RAW_DIR.mkdir(parents=True, exist_ok=True)
 
-        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        out = raw_dir / f"laureates_page_{page:04d}_{stamp}.json"
-        out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-        saved.append(out)
-        logger.info("Saved Nobel API page %s to %s", page, out)
+# =====================================
+# 2. API settings
+# =====================================
 
-        # API pagination metadata may vary; inspect the actual response before relying on this.
-        next_url = payload.get("links", {}).get("next")
-        if not next_url:
-            break
-        url, params = next_url, {}
-        page += 1
+API_URL = "https://api.nobelprize.org/2.1/laureates"
+LIMIT = 1000
 
-    return saved
+HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 "
+        "(Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 "
+        "(KHTML, like Gecko) "
+        "Chrome/120.0.0.0 Safari/537.36"
+    ),
+    "Accept": "application/json"
+}
 
-def flatten_nobel_pages(page_paths):
-    """TODO: create one row per laureate-prize pair; retain raw source identifiers."""
-    raise NotImplementedError("Implement Nobel API flattening after inspecting API response schema.")
+# =====================================
+# 3. Download information
+# =====================================
+
+retrieved_at = datetime.now(timezone.utc).isoformat()
+
+print("Starting Nobel API download...")
+print("Retrieval time (UTC):", retrieved_at)
+print("Output folder:", RAW_DIR)
+
+offset = 0
+page_number = 1
+total_downloaded = 0
+
+# =====================================
+# 4. Download all pages
+# =====================================
+
+try:
+
+    with requests.Session() as session:
+
+        session.headers.update(HEADERS)
+
+        while True:
+
+            params = {
+                "limit": LIMIT,
+                "offset": offset
+            }
+
+            print(f"\nRequesting page {page_number}...")
+            print("Offset:", offset)
+
+            response = session.get(
+                API_URL,
+                params=params,
+                timeout=60
+            )
+
+            if response.status_code != 200:
+
+                print("\nAPI request failed!")
+                print("Status code:", response.status_code)
+                print("Response message:")
+                print(response.text[:1000])
+
+                response.raise_for_status()
+
+            data = response.json()
+
+            laureates = data.get("laureates", [])
+
+            if not laureates:
+                print("\nNo more laureates found.")
+                break
+
+            # Save original JSON response
+            file_path = (
+                RAW_DIR /
+                f"laureates_page_{page_number}.json"
+            )
+
+            with open(file_path, "wb") as file:
+                file.write(response.content)
+
+            page_count = len(laureates)
+            total_downloaded += page_count
+
+            print(
+                f"Page {page_number} saved successfully!"
+            )
+            print("Laureates in this page:", page_count)
+
+            offset += page_count
+            page_number += 1
+
+            # Avoid sending requests too quickly
+            time.sleep(1)
+
+    # =================================
+    # 5. Final summary
+    # =================================
+
+    print("\n=================================")
+    print("NOBEL API DOWNLOAD COMPLETED")
+    print("=================================")
+
+    print("Total laureates downloaded:", total_downloaded)
+    print("Total pages downloaded:", page_number - 1)
+    print("Retrieval time (UTC):", retrieved_at)
+    print("Saved location:", RAW_DIR)
+
+except requests.exceptions.HTTPError as error:
+
+    print("\nHTTP ERROR:", error)
+    sys.exit(1)
+
+except requests.exceptions.RequestException as error:
+
+    print("\nCONNECTION ERROR:", error)
+    sys.exit(1)
+
+except ValueError as error:
+
+    print("\nJSON ERROR:", error)
+    sys.exit(1)
